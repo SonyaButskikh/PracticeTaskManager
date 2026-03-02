@@ -10,4 +10,11 @@
     <ProjectReference Include="..\PracticeTaskManager.Domain\PracticeTaskManager.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Dtos\" />
+    <Folder Include="Interfaces\" />
+    <Folder Include="Services\" />
+    <Folder Include="Models\" />
+  </ItemGroup>
+
 </Project>
