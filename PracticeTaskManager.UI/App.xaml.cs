@@ -6,7 +6,7 @@ using PracticeTaskManager.Infrastructure.Data;
 
 namespace PracticeTaskManager.UI;
 
-public partial class App : Application
+public partial class App : System.Windows.Application
 {
     public static IHost AppHost { get; private set; } = null!;
 
@@ -17,6 +17,9 @@ public partial class App : Application
             {
                 services.AddDbContext<AppDbContext>(opt =>
                     opt.UseSqlite("Data Source=practice.db"));
+
+                services.AddScoped<PracticeTaskManager.Application.Interfaces.ITaskService,
+                  PracticeTaskManager.Infrastructure.Services.TaskService>();
 
                 services.AddTransient<MainWindow>();
             })
