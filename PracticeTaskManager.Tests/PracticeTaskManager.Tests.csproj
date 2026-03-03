@@ -1,32 +1,67 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
 
-    <IsPackable>false</IsPackable>
-    <IsTestProject>true</IsTestProject>
-  </PropertyGroup>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
 
-  <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="6.0.0" />
-    <PackageReference Include="FluentAssertions" Version="8.8.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.8" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
-    <PackageReference Include="xunit" Version="2.5.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
-  </ItemGroup>
+		<!-- Code coverage (coverlet.msbuild) -->
+		<CollectCoverage>true</CollectCoverage>
+		<CoverletOutputFormat>cobertura</CoverletOutputFormat>
+		<CoverletOutput>$(MSBuildProjectDirectory)\coverage</CoverletOutput>
 
-  <ItemGroup>
-    <ProjectReference Include="..\PracticeTaskManager.Application\PracticeTaskManager.Application.csproj" />
-    <ProjectReference Include="..\PracticeTaskManager.Domain\PracticeTaskManager.Domain.csproj" />
-    <ProjectReference Include="..\PracticeTaskManager.Infrastructure\PracticeTaskManager.Infrastructure.csproj" />
-  </ItemGroup>
+		<!-- Count ONLY data-layer logic (Domain + Infrastructure) -->
+		<Include>[PracticeTaskManager.Domain]*;[PracticeTaskManager.Infrastructure]*</Include>
 
-  <ItemGroup>
-    <Using Include="Xunit" />
-  </ItemGroup>
+		<!-- Exclude EF auto-generated noise (file-based) -->
+		<ExcludeByFile>
+			**/Migrations/*;**\Migrations\*;
+			**/PracticeTaskManager.Infrastructure/Migrations/*;**\PracticeTaskManager.Infrastructure\Migrations\*;
+			**/*ModelSnapshot.cs;**\*ModelSnapshot.cs;
+			**/*.Designer.cs;**\*.Designer.cs
+		</ExcludeByFile>
+
+		<!-- Exclude migrations by type filter (MOST RELIABLE) -->
+		<Exclude>[PracticeTaskManager.Infrastructure]PracticeTaskManager.Infrastructure.Migrations.*</Exclude>
+
+		<!-- Exclude classes marked with [ExcludeFromCodeCoverage] -->
+		<Exclude>
+			[PracticeTaskManager.Infrastructure]PracticeTaskManager.Infrastructure.Migrations.*;
+			[PracticeTaskManager.Infrastructure]*.Migrations.*;
+		</Exclude>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="coverlet.msbuild" Version="6.0.0" />
+		<PackageReference Include="FluentAssertions" Version="8.8.0" />
+
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.8">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.8" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.8">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+		<PackageReference Include="xunit" Version="2.5.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\PracticeTaskManager.Application\PracticeTaskManager.Application.csproj" />
+		<ProjectReference Include="..\PracticeTaskManager.Domain\PracticeTaskManager.Domain.csproj" />
+		<ProjectReference Include="..\PracticeTaskManager.Infrastructure\PracticeTaskManager.Infrastructure.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Xunit" />
+	</ItemGroup>
 
 </Project>

@@ -5,12 +5,14 @@ using PracticeTaskManager.Application.Models;
 using PracticeTaskManager.Domain.Entities;
 using PracticeTaskManager.Domain.Enums;
 using PracticeTaskManager.Infrastructure.Data;
+using Serilog;
 
 namespace PracticeTaskManager.Infrastructure.Services;
 
 public sealed class TaskService : ITaskService
 {
     private readonly AppDbContext _db;
+    private readonly ILogger _log = Log.ForContext<TaskService>();
 
     public TaskService(AppDbContext db) => _db = db;
 
@@ -18,14 +20,22 @@ public sealed class TaskService : ITaskService
     {
         var task = new TaskItem(name, description, status, assigneeId);
         _db.TaskItems.Add(task);
+
         await _db.SaveChangesAsync(ct);
+
+        _log.Information("Task created {TaskId} {Status} {Name}", task.Id, task.Status, task.Name);
+
         return task.Id;
     }
 
     public async Task UpdateAsync(Guid id, string name, string? description, WorkStatus status, Guid? assigneeId, CancellationToken ct = default)
     {
         var task = await _db.TaskItems.FirstOrDefaultAsync(x => x.Id == id, ct);
-        if (task is null) return;
+        if (task is null)
+        {
+            _log.Warning("Task update requested but not found {TaskId}", id);
+            return;
+        }
 
         task.SetName(name);
         task.SetDescription(description);
@@ -33,15 +43,23 @@ public sealed class TaskService : ITaskService
         task.AssignTo(assigneeId);
 
         await _db.SaveChangesAsync(ct);
+
+        _log.Information("Task updated {TaskId} {Status} {Name}", task.Id, task.Status, task.Name);
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         var task = await _db.TaskItems.FirstOrDefaultAsync(x => x.Id == id, ct);
-        if (task is null) return;
+        if (task is null)
+        {
+            _log.Warning("Task delete requested but not found {TaskId}", id);
+            return;
+        }
 
         _db.TaskItems.Remove(task);
         await _db.SaveChangesAsync(ct);
+
+        _log.Information("Task deleted {TaskId}", id);
     }
 
     public async Task<TaskItemDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
